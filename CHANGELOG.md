@@ -13,6 +13,27 @@ rather than guessed at. Release dates come from the tag or commit that shipped
 each version; 0.12.0 and 0.12.1 predate the surviving history in this
 repository, so they carry no date.
 
+## [0.30.0] - 2026-10-19
+
+### Fixed
+
+- **A cached page can no longer hide the panel from a client.** Until now the reviewer panel was
+  part of the page HTML, so a copy of the page stored by the host's cache or the client's browser
+  before the review link was clicked showed no panel at all, and the fixes in 0.26 to 0.27 only
+  asked caches politely not to do that (Hostinger's edge ignored every one of them; Matthew saw a
+  bare page on a shifting subset of pages for weeks). The page now carries only a small bootstrap
+  that is the same for every visitor of a site with a live review link, and the panel itself is
+  fetched over a request the browser and every edge are told not to keep. Whatever copy of the
+  page a client is served, the panel appears on it. Measured at under 200 ms on a local install.
+
+### Changed
+
+- The plugin no longer sends no-cache headers on every page of a site with a live review link.
+  Review and staging sites can be cached like any other site again.
+- A reviewer's page no longer loads the dashicons font sheet in its head; it arrives with the panel.
+- The companion cache-bypass cookie from 0.27.2 is still set for caches that key on it, but
+  nothing depends on it any more.
+
 ## [0.29.0] - 2026-10-11
 
 ### Fixed

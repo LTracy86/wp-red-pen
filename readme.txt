@@ -5,7 +5,7 @@ Tags: editorial, review, notes, annotations, workflow
 Requires at least: 5.5
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.29.0
+Stable tag: 0.30.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,6 +69,10 @@ Deleting (not just deactivating) removes every note and the per-user Dev Mode pr
 == Changelog ==
 
 Full release-by-release history lives in CHANGELOG.md in the GitHub repo; the highlights are below.
+
+= 0.30.0 =
+* Fixed: a page that your host or the client's browser had stored before the review link was opened could show no panel at all. The panel is no longer part of the stored page; it is fetched fresh every time, so it appears on every page a client is served.
+* Changed: review and staging sites can be cached again. The plugin no longer asks the host to skip caching on every page while a review link is live.
 
 = 0.29.0 =
 * Fixed: the pop-up messages (saved, could not save, undo) and the hint shown while pinning could not be read. They took their colours from the panel and drew white text on no background. They are readable again.

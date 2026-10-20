@@ -3,7 +3,7 @@
  * Plugin Name:       WP Red Pen
  * Plugin URI:        https://redpen.tools/
  * Description:       A logged-in review layer. Editors and admins flip on Dev Mode and drop notes, flags, and suggested edits on any post or page from a floating button. Notes collect on the post's edit screen and in a shared to-do repository.
- * Version:           0.29.0
+ * Version:           0.30.0
  * Requires at least: 5.5
  * Requires PHP:      7.4
  * Author:            Lincoln Tracy
@@ -68,7 +68,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPRP_VERSION',     '0.29.0' );
+define( 'WPRP_VERSION',     '0.30.0' );
 define( 'WPRP_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'WPRP_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'WPRP_CPT',         'wprp_note' );      // private note CPT
@@ -789,24 +789,14 @@ function wprp_has_live_review_link() {
 	return false;
 }
 
-/**
- * Keep browsers from holding onto front-end pages while a site is out for review. The panel is
- * part of the page HTML, so a page the browser stored without it (visited before the reviewer
- * cookie existed, or after it lapsed) kept showing no panel for as long as the host said to
- * keep it; Hostinger says a week. Only sites with a live reviewer link are affected, which in
- * practice means staging and review sites.
+/*
+ * 0.27.1 to 0.29.0 sent nocache headers on every front-end page of a site with a live review link,
+ * because the panel was part of the page HTML and a stored copy without it hid the panel for as
+ * long as the host said to keep it. Since 0.30.0 the page carries only a bootstrap that is the same
+ * for every visitor, and the panel arrives over a REST call that is never cached, so pages may be
+ * cached again like any other. The companion bypass cookie (WPRP_REVIEW_BYPASS_COOKIE) stays as a
+ * courtesy to caches that key on it; nothing depends on it any more.
  */
-add_action(
-	'send_headers',
-	function () {
-		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
-			return;
-		}
-		if ( wprp_can_review() || wprp_has_live_review_link() ) {
-			nocache_headers();
-		}
-	}
-);
 
 /* ===== 5. SCREENSHOTS ===== */
 /* Stored outside the media library in uploads/wp-red-pen, behind deny guards, and served only through a capability-gated reader. */
@@ -2940,12 +2930,16 @@ add_action(
 add_action(
 	'wp_footer',
 	function () {
-		// Two doors: a logged-in dev in Dev Mode, OR a token-bearing anonymous reviewer.
-		if ( ! wprp_devmode_on() && ! wprp_can_review() ) {
+		// Two doors. A logged-in dev in Dev Mode gets the widget in the page (logged-in pages are
+		// never shared-cached). Every OTHER visitor of a site with a live review link gets the same
+		// small bootstrap, reviewer or not, so the HTML a cache stores is identical for all of them;
+		// the bootstrap asks the server for the widget and only a valid token holder gets it back.
+		// Since 0.30.0: a page cached without the panel can no longer hide it (the 0.27.x stopgaps
+		// leaned on caches honouring headers and cookie names, and Hostinger's edge honoured neither).
+		$dev = wprp_devmode_on();
+		if ( ! $dev && ( wprp_user_can() || ! wprp_has_live_review_link() ) ) {
 			return;
 		}
-		// Reviewer = a valid token holder who is NOT a logged-in dev. They get a restricted UI.
-		$reviewer = ! wprp_user_can() && wprp_can_review();
 		$scope = wprp_current_scope();
 		if ( ! in_array( $scope, wprp_show_on(), true ) ) {
 			return;
@@ -2954,6 +2948,75 @@ add_action(
 		if ( '' === $ctx['page']['key'] ) {
 			return; // a view we can't target (shouldn't happen for enabled scopes)
 		}
+		$page_url = home_url( add_query_arg( array() ) );
+		if ( $dev ) {
+			wprp_render_widget( false, $ctx, $page_url );
+			return;
+		}
+		wprp_print_boot( $ctx, $page_url );
+	}
+);
+
+/**
+ * The cache-safe bootstrap printed for every visitor of a site with a live review link. It carries
+ * nothing a visitor should not see: the page context (which is a property of the page, not of the
+ * visitor) and the REST address. The widget itself, with the reviewer's token inside its config,
+ * arrives over a per-request REST call that the browser and every edge are told not to keep.
+ *
+ * @param array  $ctx      wprp_current_context() for this view.
+ * @param string $page_url The page URL as the widget should record it.
+ */
+function wprp_print_boot( $ctx, $page_url ) {
+	$boot = wp_json_encode(
+		array(
+			'page'     => $ctx['page'],
+			'template' => $ctx['template'],
+			'url'      => esc_url_raw( wprp_note_page_url( $page_url ) ),
+		)
+	);
+	?>
+	<script id="wprp-boot" data-ctx="<?php echo esc_attr( $boot ); ?>" data-rest="<?php echo esc_url( rest_url( WPRP_REST_NS . '/panel' ) ); ?>">
+	(function () {
+		var b = document.getElementById('wprp-boot');
+		if (!b || document.getElementById('wprp-root') || !window.fetch) { return; }
+		var rest = b.getAttribute('data-rest');
+		var url = rest + (rest.indexOf('?') > -1 ? '&' : '?') + 'ctx=' + encodeURIComponent(b.getAttribute('data-ctx')) + '&_=' + Date.now();
+		// credentials: the review cookie is httponly, so only the browser can attach it; no-store and the
+		// timestamp keep the browser and any edge from ever answering this from a stored copy.
+		fetch(url, { credentials: 'same-origin', cache: 'no-store' })
+			.then(function (r) { return r.ok ? r.json() : null; })
+			.then(function (j) {
+				if (!j || !j.html || document.getElementById('wprp-root')) { return; }
+				var t = document.createElement('div');
+				t.innerHTML = j.html;
+				// Markup and styles go in as they are; scripts must be re-created to run.
+				var nodes = Array.prototype.slice.call(t.childNodes);
+				nodes.forEach(function (n) {
+					if (n.nodeType === 1 && n.tagName === 'SCRIPT') {
+						var s = document.createElement('script');
+						if (n.id) { s.id = n.id; }
+						if (n.src) { s.src = n.src; } else { s.textContent = n.textContent; }
+						document.body.appendChild(s);
+					} else {
+						document.body.appendChild(n);
+					}
+				});
+			})
+			.catch(function () {});
+	})();
+	</script>
+	<?php
+}
+
+/**
+ * The widget: the floating button, the panel, then the inline stylesheet and script. Printed into
+ * the page for a dev in Dev Mode, and captured into the /panel REST response for a token reviewer.
+ *
+ * @param bool   $reviewer True for the restricted reviewer UI (no dev-only controls, no nonce).
+ * @param array  $ctx      The page context the widget targets (see wprp_current_context()).
+ * @param string $page_url The page URL as the widget should record it.
+ */
+function wprp_render_widget( $reviewer, $ctx, $page_url ) {
 		$target = (int) $ctx['page']['target'];
 		$types = wprp_note_types();
 		$opts  = '';
@@ -3008,7 +3071,7 @@ add_action(
 					'nonce'       => '',
 					'reviewer'    => true,
 					'reviewToken' => wprp_current_review_raw(),
-					'url'         => esc_url_raw( wprp_note_page_url( home_url( add_query_arg( array() ) ) ) ),
+					'url'         => esc_url_raw( wprp_note_page_url( $page_url ) ),
 					'page'        => $ctx['page'],     // { key, label, target }
 					'template'    => $ctx['template'], // { key, label }
 					// No 'global' for reviewers: they never see or file site-wide notes.
@@ -3021,7 +3084,7 @@ add_action(
 				'root'     => esc_url_raw( rest_url( WPRP_REST_NS ) ),
 				'nonce'    => wp_create_nonce( 'wp_rest' ),
 				'ajax'     => esc_url_raw( admin_url( 'admin-ajax.php' ) ), // renews the nonce for a tab left open past its lifetime
-				'url'      => esc_url_raw( wprp_note_page_url( home_url( add_query_arg( array() ) ) ) ),
+				'url'      => esc_url_raw( wprp_note_page_url( $page_url ) ),
 				'page'     => $ctx['page'],     // { key, label, target }
 				'template' => $ctx['template'], // { key, label }
 				'global'   => $ctx['global'],   // { key, label } - site-wide, every view
@@ -3099,6 +3162,73 @@ add_action(
 		</div>
 		<?php
 		wprp_print_frontend_assets();
+}
+
+/**
+ * GET /panel: the widget for a token reviewer, rendered for the page context the bootstrap sends.
+ * The context is treated like the keys on GET /notes: it passes the reviewer allow-list server-side,
+ * so a hand-made request cannot pull a template or site-wide view, and the labels are plain text.
+ * Anyone without a valid token, and any logged-in dev (who gets the widget in the page), receives an
+ * empty body; nothing about the site's review state is said to a visitor who is not a reviewer.
+ * The rest_send_nocache_headers filter above already marks every reviewer response no-store.
+ */
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			WPRP_REST_NS,
+			'/panel',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => '__return_true',
+				'callback'            => function ( $req ) {
+					$empty = array( 'html' => '' );
+					if ( wprp_user_can() || ! wprp_can_review() ) {
+						return $empty;
+					}
+					$raw = json_decode( (string) $req->get_param( 'ctx' ), true );
+					if ( ! is_array( $raw ) || empty( $raw['page']['key'] ) ) {
+						return $empty;
+					}
+					$page_key = sanitize_text_field( (string) $raw['page']['key'] );
+					$tpl_key  = isset( $raw['template']['key'] ) ? sanitize_text_field( (string) $raw['template']['key'] ) : '';
+					if ( ! wprp_reviewer_safe_keys( array_values( array_filter( array( $page_key, $tpl_key ) ) ) ) ) {
+						return $empty;
+					}
+					$target = isset( $raw['page']['target'] ) ? (int) $raw['page']['target'] : 0;
+					if ( 0 === strpos( $page_key, 'post:' ) && (int) substr( $page_key, 5 ) !== $target ) {
+						return $empty; // the target must be the post the key names
+					}
+					$url = isset( $raw['url'] ) ? esc_url_raw( (string) $raw['url'] ) : '';
+					if ( '' === $url || wp_parse_url( $url, PHP_URL_HOST ) !== wp_parse_url( home_url(), PHP_URL_HOST ) ) {
+						$url = home_url( '/' );
+					}
+					$ctx = array(
+						'page'     => array(
+							'key'    => $page_key,
+							'label'  => isset( $raw['page']['label'] ) ? sanitize_text_field( (string) $raw['page']['label'] ) : '',
+							'target' => $target,
+						),
+						'template' => array(
+							'key'   => $tpl_key,
+							'label' => isset( $raw['template']['label'] ) ? sanitize_text_field( (string) $raw['template']['label'] ) : '',
+						),
+						'global'   => array( 'key' => '', 'label' => '' ),
+					);
+					ob_start();
+					wprp_render_widget( true, $ctx, $url );
+					$html = (string) ob_get_clean();
+					// The form's camera and pin icons are dashicons, which only a page rendered with the
+					// widget enqueues; the bootstrap's page was not, so the sheet rides along here.
+					$dashicons = includes_url( 'css/dashicons.min.css' );
+					$link      = '<link id="wprp-dashicons" rel="stylesheet" href="' . esc_url( add_query_arg( 'ver', get_bloginfo( 'version' ), $dashicons ) ) . '">';
+					return array( 'html' => $link . $html );
+				},
+				'args'                => array(
+					'ctx' => array( 'type' => 'string', 'required' => true ),
+				),
+			)
+		);
 	}
 );
 
@@ -4647,14 +4777,13 @@ function wprp_print_frontend_assets() {
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		$reviewer = ! wprp_user_can() && wprp_can_review();
-		if ( wprp_devmode_on() || $reviewer ) {
+		// Dev Mode only. A reviewer's page must be byte-identical to any other visitor's (it may be
+		// cached and served to them), so their dashicons sheet rides along in the /panel response.
+		if ( wprp_devmode_on() ) {
 			wp_enqueue_style( 'dashicons' );
 			// Vendored html2canvas (MIT) for client-side region screenshots. Reviewers do NOT
 			// get it - screenshots are dev-only in v1 (avoids the private-page capture surface).
-			if ( ! $reviewer ) {
-				wp_enqueue_script( 'wprp-html2canvas', WPRP_PLUGIN_URL . 'assets/vendor/html2canvas.min.js', array(), '1.4.1', true );
-			}
+			wp_enqueue_script( 'wprp-html2canvas', WPRP_PLUGIN_URL . 'assets/vendor/html2canvas.min.js', array(), '1.4.1', true );
 		}
 	}
 );
