@@ -31,7 +31,7 @@
 
 <h1><svg class="nib" viewBox="0 0 24 24"><path fill="#D32F2F" fill-rule="evenodd" d="M12 2l6.5 6.5-4.6 11.8a2 2 0 0 1-3.8 0L5.5 8.5 12 2zM13.7 11.4a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 1 1 3.4 0zM11.3 4.6h1.4v5h-1.4zM11.6 12.9h.8v6.7h-.8z"/></svg>Red Pen for WordPress</h1>
 <p class="subtitle">User manual - review notes pinned to the pages and elements of your WordPress site.</p>
-<p class="meta">Version 0.29.0 &middot; October 2026 &middot; by Lincoln Tracy &middot; redpen.tools</p>
+<p class="meta">Version 0.30.0 &middot; October 2026 &middot; by Lincoln Tracy &middot; redpen.tools</p>
 
 <h2>What Red Pen does</h2>
 <p>While you look at your site, you leave typed notes on the things they're about: "swap this header photo" pinned to the image, "should this button scroll instead?" pinned to the button. Notes live in a panel on the front end, show as numbered pins on the page, and collect in one repository in wp-admin. Clients can leave feedback through a private link with no WordPress login, and the whole pile prints to a clean report.</p>
@@ -87,6 +87,7 @@
 </figure>
 <p>When a client adds a note or a reply, the panel tells them it was saved and that the website team can see it. Before 0.29.0 the only sign was the note turning up in the list, which is easy to miss for someone using the panel for the first time. Replies from you or anyone else logged in to the site show to the client as <b>Website team</b>, and your own name never reaches a review link. In your own panel, a client's note carries the name they typed on it, where it used to say Unknown.</p>
 <p>A link that has expired or been switched off tells the client so on the page, and tells them to ask you for a new one. Before 0.29.0 the site opened with no panel and no explanation, which looked like a broken site.</p>
+<p>Since 0.30.0 the panel appears on every page a client is served, including a copy of the page that your host or their browser stored before the link was opened. Earlier versions put the panel inside the page itself, so a stored copy without it showed a bare site, and a client could see the panel on one page and not the next. The page now carries only a small loader, the same for every visitor, and the panel is fetched fresh each time.</p>
 
 <h3>What a reviewer can see (changed in 0.26.0)</h3>
 <div class="callout">
@@ -124,6 +125,7 @@
   <tr><td>A save failed and no message appeared</td><td>The site is on a version before 0.29.0. Those versions drew the panel's messages as white text with no background, so they were there but could not be read. Update the plugin.</td></tr>
   <tr><td>"Could not take the screenshot"</td><td>The capture failed on that part of the page. Try a smaller area, or describe what you see in the note instead.</td></tr>
   <tr><td>Display settings or the report branding are missing</td><td>Your account is not an administrator. Since 0.29.0 those settings are for administrators only, because they change things for the whole site, the Hub connection included. Everything else under Tools &gt; Red Pen works the same for editors.</td></tr>
+  <tr><td>Client opens the link and sees the site with no panel on some pages</td><td>The site is on a version before 0.30.0, and the host or the browser stored those pages before the link was opened. Update the plugin: since 0.30.0 the panel is fetched fresh on every page, so a stored copy cannot hide it. On an older version, a hard reload of the page (or a private window) brings it back.</td></tr>
   <tr><td>Client says the review link doesn't work</td><td>The link was revoked or expired, or it was mistyped - the full token is part of the URL. A link that has stopped working now tells the client so on the page. Generate a fresh one.</td></tr>
   <tr><td>Client's panel is empty, or a note you expected them to see is missing</td><td>The note is internal. Since 0.26.0 a note reaches a review link only when <b>Visible to client reviewers</b> is ticked, and every note written before the upgrade starts internal. Tick the box on the notes you want shared.</td></tr>
   <tr><td>Client can't see the note they filed</td><td>Their own reports are visible to them at any status. If one is missing, it was filed through a different review link - a note belongs to the link that wrote it.</td></tr>
