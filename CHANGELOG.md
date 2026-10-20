@@ -20,8 +20,8 @@ repository, so they carry no date.
 - **A cached page can no longer hide the panel from a client.** Until now the reviewer panel was
   part of the page HTML, so a copy of the page stored by the host's cache or the client's browser
   before the review link was clicked showed no panel at all, and the fixes in 0.26 to 0.27 only
-  asked caches politely not to do that (Hostinger's edge ignored every one of them; Matthew saw a
-  bare page on a shifting subset of pages for weeks). The page now carries only a small bootstrap
+  asked caches politely not to do that (one host's edge ignored every one of them, and a client
+  saw a bare page on a shifting subset of pages for weeks). The page now carries only a small bootstrap
   that is the same for every visitor of a site with a live review link, and the panel itself is
   fetched over a request the browser and every edge are told not to keep. Whatever copy of the
   page a client is served, the panel appears on it. Measured at under 200 ms on a local install.
