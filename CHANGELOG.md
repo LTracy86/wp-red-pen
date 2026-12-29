@@ -13,6 +13,16 @@ rather than guessed at. Release dates come from the tag or commit that shipped
 each version; 0.12.0 and 0.12.1 predate the surviving history in this
 repository, so they carry no date.
 
+## [Unreleased]
+
+### Fixed
+
+- **The notes repository is readable in dark mode.** Status and level labels, reply counts, browser
+  details, code scopes, review link statuses and the Delete button kept their light mode colors on
+  the dark background, the Edit note panel stayed white behind light text, and resolved rows were
+  faded until their text disappeared. Every one now has a dark mode color with at least 4.5:1
+  contrast. Resolved rows use muted text instead of fading. Light mode looks the same as before.
+
 ## [0.30.0] - 2026-10-19
 
 ### Fixed

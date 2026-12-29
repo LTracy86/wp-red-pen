@@ -4940,7 +4940,21 @@ function wprp_render_repo_page() {
 	if ( $wprp_dark ) {
 		// Dark mode for the repository page (wp-admin). Scoped to .wrap.wprp-dark so it
 		// only restyles Red Pen's own content, never the rest of the WordPress dashboard.
-		echo '<style id="wprp-repo-dark">.wrap.wprp-dark{background:#1e2125;color:#e6e9ec;padding:10px 16px 24px;border-radius:6px;margin-top:10px}.wrap.wprp-dark h1,.wrap.wprp-dark h2,.wrap.wprp-dark h3,.wrap.wprp-dark strong{color:#e6e9ec}.wrap.wprp-dark a{color:#6db3ff}.wrap.wprp-dark p,.wrap.wprp-dark label,.wrap.wprp-dark .subsubsub,.wrap.wprp-dark .subsubsub a{color:#b9c0c7}.wrap.wprp-dark .subsubsub a.current{color:#fff;font-weight:600}.wrap.wprp-dark .wp-list-table{background:#23272b;border-color:#3a3f44}.wrap.wprp-dark .wp-list-table th,.wrap.wprp-dark .wp-list-table td{color:#e6e9ec;border-color:#3a3f44;background:transparent}.wrap.wprp-dark .wp-list-table thead th,.wrap.wprp-dark .wp-list-table tfoot th{background:#2a2f34;color:#aeb4ba}.wrap.wprp-dark .wp-list-table.striped>tbody>:nth-child(odd){background:#262b30}.wrap.wprp-dark details{background:#23272b!important;border:1px solid #3a3f44!important;color:#e6e9ec}.wrap.wprp-dark details summary,.wrap.wprp-dark details p,.wrap.wprp-dark details label{color:#c8ced4!important}.wrap.wprp-dark details strong{color:#e6e9ec!important}.wrap.wprp-dark details hr{border-top-color:#3a3f44!important}.wrap.wprp-dark input,.wrap.wprp-dark select,.wrap.wprp-dark textarea{background:#1a1d20;color:#e6e9ec;border-color:#3a3f44}.wrap.wprp-dark .button:not(.button-primary){background:#2a2f34;color:#e6e9ec;border-color:#4a4f55;box-shadow:none}.wrap.wprp-dark .button:not(.button-primary):hover{background:#333941;color:#fff;border-color:#5a616a}.wrap.wprp-dark .notice{background:#23272b;color:#e6e9ec;border-color:#3a3f44}.wrap.wprp-dark code{background:#15181b;color:#e6e9ec}</style>';
+		echo '<style id="wprp-repo-dark">.wrap.wprp-dark{background:#1e2125;color:#e6e9ec;padding:10px 16px 24px;border-radius:6px;margin-top:10px}.wrap.wprp-dark h1,.wrap.wprp-dark h2,.wrap.wprp-dark h3,.wrap.wprp-dark strong{color:#e6e9ec}.wrap.wprp-dark a{color:#6db3ff}.wrap.wprp-dark p,.wrap.wprp-dark label,.wrap.wprp-dark .subsubsub,.wrap.wprp-dark .subsubsub a{color:#b9c0c7}.wrap.wprp-dark .subsubsub a.current{color:#fff;font-weight:600}.wrap.wprp-dark .wp-list-table{background:#23272b;border-color:#3a3f44}.wrap.wprp-dark .wp-list-table th,.wrap.wprp-dark .wp-list-table td{color:#e6e9ec;border-color:#3a3f44;background:transparent}.wrap.wprp-dark .wp-list-table thead th,.wrap.wprp-dark .wp-list-table tfoot th{background:#2a2f34;color:#aeb4ba}.wrap.wprp-dark .wp-list-table.striped>tbody>:nth-child(odd){background:#262b30}.wrap.wprp-dark details{background:#23272b!important;border:1px solid #3a3f44!important;color:#e6e9ec}.wrap.wprp-dark details summary,.wrap.wprp-dark details p,.wrap.wprp-dark details label{color:#c8ced4!important}.wrap.wprp-dark details strong{color:#e6e9ec!important}.wrap.wprp-dark details hr{border-top-color:#3a3f44!important}.wrap.wprp-dark input,.wrap.wprp-dark select,.wrap.wprp-dark textarea{background:#1a1d20;color:#e6e9ec;border-color:#3a3f44}.wrap.wprp-dark .button:not(.button-primary){background:#2a2f34;color:#e6e9ec;border-color:#4a4f55;box-shadow:none}.wrap.wprp-dark .button:not(.button-primary):hover{background:#333941;color:#fff;border-color:#5a616a}.wrap.wprp-dark .notice{background:#23272b;color:#e6e9ec;border-color:#3a3f44}.wrap.wprp-dark code{background:#15181b;color:#e6e9ec}'
+			// The rows and panels below set light-mode colours inline, so each needs an !important dark twin.
+			. '.wrap.wprp-dark .wprp-c-label,.wrap.wprp-dark .notice p{color:#c8ced4!important}'
+			. '.wrap.wprp-dark .wprp-c-muted{color:#aeb4ba!important}'
+			. '.wrap.wprp-dark .wprp-c-red{color:#ff8a80!important}'
+			. '.wrap.wprp-dark .wprp-c-agent{color:#b79bf5!important}'
+			. '.wrap.wprp-dark .wprp-c-ok{color:#6fcf8a!important}'
+			. '.wrap.wprp-dark .wprp-c-warn{color:#e5b454!important}'
+			. '.wrap.wprp-dark a.button-primary{color:#fff}'
+			. '.wrap.wprp-dark ::placeholder{color:#959ca3;opacity:1}'
+			. '.wrap.wprp-dark #wprp-editpanel{background:#23272b!important;border-color:#3a3f44 #3a3f44 #3a3f44 #D32F2F!important}'
+			// Resolved rows: fading the whole row drops its text below readable contrast, so mute the text instead.
+			. '.wrap.wprp-dark .wprp-row-done{opacity:1!important}'
+			. '.wrap.wprp-dark .wprp-row-done td,.wrap.wprp-dark .wprp-row-done p,.wrap.wprp-dark .wprp-row-done .wprp-c-label{color:#959ca3!important}'
+			. '</style>';
 	}
 	echo '<div class="wrap' . ( $wprp_dark ? ' wprp-dark' : '' ) . '"><h1 style="display:flex;align-items:center;gap:.5rem"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;flex:none"><path fill="#D32F2F" fill-rule="evenodd" d="M12 2l6.5 6.5-4.6 11.8a2 2 0 0 1-3.8 0L5.5 8.5 12 2zM13.7 11.4a1.7 1.7 0 1 1-3.4 0 1.7 1.7 0 1 1 3.4 0zM11.3 4.6h1.4v5h-1.4zM11.6 12.9h.8v6.7h-.8z"/></svg>' . esc_html__( 'Red Pen - Notes Repository', 'wp-red-pen' ) . '</h1>';
 	echo '<p>' . esc_html__( 'Every note, flag, and suggested edit dropped across the site. Shared with all editors and admins.', 'wp-red-pen' ) . '</p>';
@@ -5093,11 +5107,11 @@ function wprp_render_repo_page() {
 		foreach ( $rev_tokens as $rt ) {
 			$expired = ! empty( $rt['expires'] ) && (int) $rt['expires'] <= $now;
 			if ( empty( $rt['enabled'] ) ) {
-				$status = '<span style="color:#646970">' . esc_html__( 'Revoked', 'wp-red-pen' ) . '</span>';
+				$status = '<span class="wprp-c-muted" style="color:#646970">' . esc_html__( 'Revoked', 'wp-red-pen' ) . '</span>';
 			} elseif ( $expired ) {
-				$status = '<span style="color:#996800">' . esc_html__( 'Expired', 'wp-red-pen' ) . '</span>';
+				$status = '<span class="wprp-c-warn" style="color:#996800">' . esc_html__( 'Expired', 'wp-red-pen' ) . '</span>';
 			} else {
-				$status = '<span style="color:#197b30">' . esc_html__( 'Active', 'wp-red-pen' ) . '</span>';
+				$status = '<span class="wprp-c-ok" style="color:#197b30">' . esc_html__( 'Active', 'wp-red-pen' ) . '</span>';
 			}
 			$created_str = ! empty( $rt['created'] ) ? wp_date( get_option( 'date_format' ), (int) $rt['created'] ) : '&mdash;';
 			$expires_str = empty( $rt['expires'] ) ? esc_html__( 'Never', 'wp-red-pen' ) : esc_html( wp_date( get_option( 'date_format' ), (int) $rt['expires'] ) );
@@ -5117,7 +5131,7 @@ function wprp_render_repo_page() {
 				);
 				echo '<a class="button button-small" href="' . esc_url( $revoke_url ) . '" onclick="return confirm(\'' . esc_js( __( 'Revoke this review link? Anyone holding it will lose access immediately.', 'wp-red-pen' ) ) . '\')">' . esc_html__( 'Revoke', 'wp-red-pen' ) . '</a>';
 			} else {
-				echo '<span style="color:#646970">&mdash;</span>';
+				echo '<span class="wprp-c-muted" style="color:#646970">&mdash;</span>';
 			}
 			echo '</td></tr>';
 		}
@@ -5196,7 +5210,7 @@ function wprp_render_repo_page() {
 			echo '<p style="margin:.2rem 0;color:#646970">' . esc_html__( 'Two local ways for the agent to pull this queue - no keys, nothing leaves your site:', 'wp-red-pen' ) . '</p>';
 			echo '<p style="margin:.2rem 0"><strong>' . esc_html__( 'Live REST', 'wp-red-pen' ) . '</strong> ' . esc_html__( '(reads with the caller\'s own credentials):', 'wp-red-pen' ) . ' <code style="user-select:all">' . esc_html( $rest_url ) . '</code></p>';
 			echo '<p style="margin:.2rem 0"><strong>' . esc_html__( 'JSON brief', 'wp-red-pen' ) . '</strong> ' . esc_html__( '(read straight off disk):', 'wp-red-pen' ) . ' <code style="user-select:all">' . esc_html( $brief_path ) . '</code>';
-			echo $exists ? ' <span style="color:#197b30">' . esc_html__( '(kept up to date automatically)', 'wp-red-pen' ) . '</span>' : ' <span style="color:#996800">' . esc_html__( '(written once this agent has open notes)', 'wp-red-pen' ) . '</span>';
+			echo $exists ? ' <span class="wprp-c-ok" style="color:#197b30">' . esc_html__( '(kept up to date automatically)', 'wp-red-pen' ) . '</span>' : ' <span class="wprp-c-warn" style="color:#996800">' . esc_html__( '(written once this agent has open notes)', 'wp-red-pen' ) . '</span>';
 			echo '</p></div>';
 		}
 	}
@@ -5288,7 +5302,7 @@ function wprp_render_repo_page() {
 			return esc_url( add_query_arg( array( 'action' => 'wprp_quickedit', 'note' => $n->ID, 'field' => $field, 'value' => $value, '_wpnonce' => $qe_nonce ), admin_url( 'admin-post.php' ) ) );
 		};
 
-		echo '<tr' . ( $resolved ? ' style="opacity:.55"' : '' ) . '>';
+		echo '<tr' . ( $resolved ? ' class="wprp-row-done" style="opacity:.55"' : '' ) . '>';
 		echo '<th scope="row" class="check-column"><input type="checkbox" class="wprp-cb" name="ids[]" value="' . (int) $n->ID . '"></th>';
 		$tc = wprp_note_type_color( $type ); echo '<td><span style="background:' . esc_attr( $tc ? $tc : '#D32F2F' ) . ';color:#fff;border-radius:3px;padding:.05rem .35rem;font-size:.72rem;font-weight:600">' . esc_html( isset( $types[ $type ] ) ? $types[ $type ] : $type ) . '</span></td>';
 		echo '<td><select class="wprp-qe" onchange="if(this.value)location.href=this.value">';
@@ -5299,15 +5313,15 @@ function wprp_render_repo_page() {
 		$shot      = wprp_shot_url( (string) get_post_meta( $n->ID, WPRP_META_SHOT, true ) );
 		$shot_html = $shot ? '<a href="' . esc_url( $shot ) . '" target="_blank" rel="noopener"><img src="' . esc_url( $shot ) . '" alt="" style="max-width:180px;height:auto;margin-top:.35rem;border:1px solid #e0e0e0;border-radius:4px;display:block"></a>' : '';
 		$ctx       = (string) get_post_meta( $n->ID, WPRP_META_CTX, true );
-		$ctx_html  = $ctx ? '<div style="font-size:.7rem;color:#3A3A3C;font-family:monospace;margin-top:.35rem">' . esc_html( $ctx ) . '</div>' : '';
+		$ctx_html  = $ctx ? '<div class="wprp-c-label" style="font-size:.7rem;color:#3A3A3C;font-family:monospace;margin-top:.35rem">' . esc_html( $ctx ) . '</div>' : '';
 		$reply_n   = isset( $reply_counts[ $n->ID ] ) ? $reply_counts[ $n->ID ] : 0;
 		/* translators: %d: number of replies */
-		$reply_html = $reply_n ? '<div style="font-size:.72rem;color:#3A3A3C;margin-top:.35rem">' . esc_html( sprintf( _n( '%d reply', '%d replies', $reply_n, 'wp-red-pen' ), $reply_n ) ) . '</div>' : '';
-		$anchor_html = get_post_meta( $n->ID, WPRP_META_ANCHOR, true ) ? '<div style="font-size:.72rem;color:#D32F2F;margin-top:.35rem"><span class="dashicons dashicons-location" style="font-size:14px;width:14px;height:14px;vertical-align:text-top"></span> ' . esc_html__( 'Pinned to an element', 'wp-red-pen' ) . '</div>' : '';
+		$reply_html = $reply_n ? '<div class="wprp-c-label" style="font-size:.72rem;color:#3A3A3C;margin-top:.35rem">' . esc_html( sprintf( _n( '%d reply', '%d replies', $reply_n, 'wp-red-pen' ), $reply_n ) ) . '</div>' : '';
+		$anchor_html = get_post_meta( $n->ID, WPRP_META_ANCHOR, true ) ? '<div class="wprp-c-red" style="font-size:.72rem;color:#D32F2F;margin-top:.35rem"><span class="dashicons dashicons-location" style="font-size:14px;width:14px;height:14px;vertical-align:text-top"></span> ' . esc_html__( 'Pinned to an element', 'wp-red-pen' ) . '</div>' : '';
 		$agent_slug = (string) get_post_meta( $n->ID, WPRP_META_AGENT, true );
-		$agent_html = '' !== $agent_slug ? '<div style="font-size:.72rem;color:#7a4ad6;font-weight:600;margin-top:.35rem"><span class="dashicons dashicons-superhero-alt" style="font-size:14px;width:14px;height:14px;vertical-align:text-top"></span> ' . esc_html( wprp_agent_label( $agent_slug ) ? wprp_agent_label( $agent_slug ) : $agent_slug ) . '</div>' : '';
+		$agent_html = '' !== $agent_slug ? '<div class="wprp-c-agent" style="font-size:.72rem;color:#7a4ad6;font-weight:600;margin-top:.35rem"><span class="dashicons dashicons-superhero-alt" style="font-size:14px;width:14px;height:14px;vertical-align:text-top"></span> ' . esc_html( wprp_agent_label( $agent_slug ) ? wprp_agent_label( $agent_slug ) : $agent_slug ) . '</div>' : '';
 		$cs         = (string) get_post_meta( $n->ID, WPRP_META_CODESCOPE, true );
-		$cs_html    = '' !== $cs ? '<div style="font-size:.72rem;color:#3A3A3C;margin-top:.2rem;font-family:monospace">' . esc_html__( 'Code:', 'wp-red-pen' ) . ' ' . esc_html( $cs ) . '</div>' : '';
+		$cs_html    = '' !== $cs ? '<div class="wprp-c-label" style="font-size:.72rem;color:#3A3A3C;margin-top:.2rem;font-family:monospace">' . esc_html__( 'Code:', 'wp-red-pen' ) . ' ' . esc_html( $cs ) . '</div>' : '';
 		// Client visibility is opt-in, so the badge marks the notes a reviewer link can read.
 		$cv_html    = wprp_note_is_client_visible( $n->ID ) ? '<div style="margin-top:.35rem"><span style="background:#14569B;color:#fff;border-radius:3px;padding:.05rem .35rem;font-size:.68rem;font-weight:600" title="' . esc_attr__( 'Client reviewers can read this note', 'wp-red-pen' ) . '">' . esc_html__( 'Client visible', 'wp-red-pen' ) . '</span></div>' : '';
 		echo '<td>' . wprp_kses_note( wpautop( $n->post_content ) ) . $shot_html . $ctx_html . $reply_html . $anchor_html . $agent_html . $cs_html . $cv_html . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- *_html built with esc_* above
@@ -5324,7 +5338,7 @@ function wprp_render_repo_page() {
 			}
 		}
 		$lvl_label = 'template' === $level ? __( 'Template', 'wp-red-pen' ) : ( 'global' === $level ? __( 'Site-wide', 'wp-red-pen' ) : __( 'Page', 'wp-red-pen' ) );
-		$lvl_badge = '<div style="margin-top:.25rem"><span style="font-size:.68rem;font-weight:600;color:#3A3A3C;border:1px solid #dfe3e6;border-radius:3px;padding:0 .3rem">' . esc_html( $lvl_label ) . '</span></div>';
+		$lvl_badge = '<div style="margin-top:.25rem"><span class="wprp-c-label" style="font-size:.68rem;font-weight:600;color:#3A3A3C;border:1px solid #dfe3e6;border-radius:3px;padding:0 .3rem">' . esc_html( $lvl_label ) . '</span></div>';
 		echo '<td>' . $where . $lvl_badge . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_* above
 		echo '<td><select class="wprp-qe" onchange="if(this.value)location.href=this.value">';
 		echo '<option value="' . $qe_url( 'assignee', '0' ) . '"' . selected( '' === $agent_slug && 0 === $assignee, true, false ) . '>' . esc_html__( 'Unassigned', 'wp-red-pen' ) . '</option>';
@@ -5357,7 +5371,7 @@ function wprp_render_repo_page() {
 		$mk_status    = function ( $to ) use ( $n, $rs_nonce ) {
 			return esc_url( add_query_arg( array( 'action' => 'wprp_resolve', 'note' => $n->ID, 'to' => $to, '_wpnonce' => $rs_nonce ), admin_url( 'admin-post.php' ) ) );
 		};
-		echo '<td><span style="display:inline-block;margin-bottom:.25rem;font-size:.7rem;font-weight:600;color:#3A3A3C">' . esc_html( $statuses_lbl[ $sk ] ) . '</span><br>';
+		echo '<td><span class="wprp-c-label" style="display:inline-block;margin-bottom:.25rem;font-size:.7rem;font-weight:600;color:#3A3A3C">' . esc_html( $statuses_lbl[ $sk ] ) . '</span><br>';
 		if ( 'open' === $sk ) {
 			echo '<a class="button button-small" href="' . $mk_status( 'progress' ) . '">' . esc_html__( 'Start', 'wp-red-pen' ) . '</a> ';
 			echo '<a class="button button-small" href="' . $mk_status( 'done' ) . '">' . esc_html__( 'Resolve', 'wp-red-pen' ) . '</a> ';
@@ -5368,7 +5382,7 @@ function wprp_render_repo_page() {
 			echo '<a class="button button-small" href="' . $mk_status( 'open' ) . '">' . esc_html__( 'Reopen', 'wp-red-pen' ) . '</a> ';
 		}
 		echo '<a class="button button-small" href="' . esc_url( add_query_arg( 'wprp_edit', $n->ID ) . '#wprp-editpanel' ) . '">' . esc_html__( 'Edit', 'wp-red-pen' ) . '</a> ';
-		echo '<a class="button button-small button-link-delete" style="color:#b32d2e" href="' . esc_url( $delete_url ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this note permanently, including its replies and screenshot? This cannot be undone.', 'wp-red-pen' ) ) . '\');">' . esc_html__( 'Delete', 'wp-red-pen' ) . '</a></td>';
+		echo '<a class="button button-small button-link-delete wprp-c-red" style="color:#b32d2e" href="' . esc_url( $delete_url ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this note permanently, including its replies and screenshot? This cannot be undone.', 'wp-red-pen' ) ) . '\');">' . esc_html__( 'Delete', 'wp-red-pen' ) . '</a></td>';
 		echo '</tr>';
 	}
 	echo '</tbody></table></form>';
